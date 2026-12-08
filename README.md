@@ -25,8 +25,8 @@ Ainda não há login: a loja e o ID da pessoa analista são escolhidos na tela.
 
 ## Visual e acessibilidade
 
-- Cores: verde-água `#1BB99A` e amarelos `#F5DE3E` e `#EBF18A`, com texto escuro sobre elas.
-- Valores que guiam as telas: colaboração, todos pelo cliente, protagonismo, confiabilidade e simplicidade.
+- Cores tiradas da logo: azul-água `#99D7D6`, amarelo `#FDDC3C` e quase preto `#171615`.
+- Valores: confiança, agilidade, transparência, inovação e simplicidade.
 - Layout responsivo para celular, tablet e computador.
 - Acessibilidade: navegação por teclado com foco visível, link para pular ao conteúdo, rótulos nos
   campos, avisos anunciados por leitor de tela e status com texto e símbolo, não só cor.

@@ -3,6 +3,8 @@ import { api } from '../api.js'
 import { dataHora, dinheiro } from '../formato.js'
 import CadastroLoja from '../components/CadastroLoja.jsx'
 import Status from '../components/Status.jsx'
+import Simulador from '../components/Simulador.jsx'
+import ValorAnimado from '../components/ValorAnimado.jsx'
 
 const TAXA = 0.03 // só para a prévia; o valor oficial é calculado pela API
 
@@ -12,7 +14,13 @@ const PASSOS = [
   ['Você recebe', 'O valor das vendas aprovadas entra no saldo, já com a taxa de 3% descontada.'],
 ]
 
-const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
+const FILTROS = [
+  ['TODAS', 'Todas'],
+  ['DISPONIVEL', 'Disponíveis'],
+  ['EM_ANALISE', 'Em análise'],
+  ['ANTECIPADA', 'Antecipadas'],
+  ['RECUSADA', 'Recusadas'],
+]
 
 export default function Lojista({ lojaId, setLojaId }) {
   const [lojas, setLojas] = useState([])
@@ -20,6 +28,7 @@ export default function Lojista({ lojaId, setLojaId }) {
   const [selecionadas, setSelecionadas] = useState([])
   const [cadastrando, setCadastrando] = useState(false)
   const [resultado, setResultado] = useState(null)
+  const [filtro, setFiltro] = useState('TODAS')
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
 
@@ -49,6 +58,7 @@ export default function Lojista({ lojaId, setLojaId }) {
     setPainel(null)
     setSelecionadas([])
     setResultado(null)
+    setFiltro('TODAS')
     setErro('')
   }
 
@@ -62,6 +72,7 @@ export default function Lojista({ lojaId, setLojaId }) {
     try {
       setResultado(await api.solicitarAntecipacao(lojaId, selecionadas))
       setSelecionadas([])
+      setFiltro('TODAS')
       await carregarPainel(lojaId)
     } catch (e) {
       setErro(e.message)
@@ -77,12 +88,15 @@ export default function Lojista({ lojaId, setLojaId }) {
     .filter((v) => selecionadas.includes(v.id))
     .reduce((soma, v) => soma + v.valor, 0)
   const todasMarcadas = disponiveis.length > 0 && selecionadas.length === disponiveis.length
+  const contar = (status) =>
+    atual?.vendas.filter((v) => status === 'TODAS' || v.status === status).length ?? 0
+  const visiveis = atual?.vendas.filter((v) => filtro === 'TODAS' || v.status === filtro) ?? []
 
   return (
     <>
       <div className="destaque">
         <h1>Suas vendas parceladas, no seu tempo.</h1>
-        <p>Escolha o que antecipar e acompanhe cada passo, sem letras miúdas.</p>
+        <p>Escolha o que antecipar e acompanhe cada passo, sem burocracia.</p>
       </div>
 
       <section className="cartao barra" aria-label="Escolha da loja">
@@ -118,15 +132,22 @@ export default function Lojista({ lojaId, setLojaId }) {
       {/* a região fica sempre na página para o leitor de tela anunciar o resultado */}
       <div role="status">
         {resultado && (
-          <p className="aviso sucesso">
-            <strong>Pedido analisado.</strong>{' '}
-            {plural(resultado.vendasAntecipadas.length, 'venda antecipada', 'vendas antecipadas')},{' '}
-            {resultado.vendasEmAnalise.length} em análise e{' '}
-            {plural(resultado.vendasRecusadas.length, 'recusada', 'recusadas')}.
-            {' '}Valor creditado: {dinheiro(resultado.valorLiquido)}.
-          </p>
+          <section className="cartao resultado entrada">
+            <div className="cabecalho">
+              <h2>Pedido analisado</h2>
+              <button type="button" onClick={() => setResultado(null)}>Fechar</button>
+            </div>
+            <ul className="quadros">
+              <li className="ANTECIPADA"><strong>{resultado.vendasAntecipadas.length}</strong> antecipada(s)</li>
+              <li className="EM_ANALISE"><strong>{resultado.vendasEmAnalise.length}</strong> em análise</li>
+              <li className="RECUSADA"><strong>{resultado.vendasRecusadas.length}</strong> recusada(s)</li>
+            </ul>
+            <p>Valor creditado: <strong>{dinheiro(resultado.valorLiquido)}</strong></p>
+          </section>
         )}
       </div>
+
+      {!lojaId && <Simulador taxa={TAXA} />}
 
       {!lojaId && (
         <section aria-labelledby="como-funciona">
@@ -148,7 +169,7 @@ export default function Lojista({ lojaId, setLojaId }) {
         <>
           <section className="cartao saldo" aria-labelledby="titulo-saldo">
             <h2 id="titulo-saldo">Saldo de {atual.loja.nome}</h2>
-            <p>{dinheiro(atual.loja.saldo)}</p>
+            <p><ValorAnimado key={atual.loja.id} valor={atual.loja.saldo} /></p>
           </section>
 
           <section className="cartao" aria-labelledby="titulo-vendas">
@@ -164,15 +185,29 @@ export default function Lojista({ lojaId, setLojaId }) {
               )}
             </div>
 
+            {atual.vendas.length > 0 && (
+              <div className="filtros" role="group" aria-label="Filtrar vendas por status">
+                {FILTROS.map(([chave, nome]) => (
+                  <button key={chave} type="button" aria-pressed={filtro === chave} onClick={() => setFiltro(chave)}>
+                    {nome} <span>{contar(chave)}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
             {atual.vendas.length === 0 ? (
               <p>Esta loja ainda não tem vendas.</p>
+            ) : visiveis.length === 0 ? (
+              <p>Nenhuma venda nesse filtro.</p>
             ) : (
               <ul className="lista">
-                {atual.vendas.map((v) => {
+                {visiveis.map((v) => {
                   const disponivel = v.status === 'DISPONIVEL'
                   return (
-                    <li key={v.id}>
-                      <label className={`venda ${disponivel ? 'clicavel' : ''}`}>
+                    <li key={v.id} className="entrada">
+                      <label
+                        className={`venda ${disponivel ? 'clicavel' : ''} ${selecionadas.includes(v.id) ? 'marcada' : ''}`}
+                      >
                         <input
                           type="checkbox"
                           disabled={!disponivel}
@@ -191,18 +226,19 @@ export default function Lojista({ lojaId, setLojaId }) {
               </ul>
             )}
 
-            <div className="resumo">
+            <div className={`resumo ${selecionadas.length ? 'fixo' : ''}`}>
               <p aria-live="polite">
                 {selecionadas.length === 0 ? (
                   'Marque ao menos uma venda disponível para antecipar.'
                 ) : (
                   <>
-                    Selecionado: {dinheiro(total)}. Se tudo for aprovado, você recebe cerca de{' '}
+                    {selecionadas.length} selecionada(s): {dinheiro(total)}. Se tudo for aprovado, você recebe cerca de{' '}
                     <strong>{dinheiro(total * (1 - TAXA))}</strong> (taxa de 3%).
                   </>
                 )}
               </p>
               <button type="button" className="principal" disabled={!selecionadas.length || enviando} onClick={antecipar}>
+                {enviando && <span className="girando" aria-hidden="true" />}
                 {enviando ? 'Analisando…' : 'Antecipar'}
               </button>
             </div>

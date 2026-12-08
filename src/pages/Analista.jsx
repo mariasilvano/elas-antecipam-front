@@ -2,6 +2,11 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '../api.js'
 import { dataHora, dinheiro } from '../formato.js'
 
+const MOTIVOS_PRONTOS = {
+  aprovar: ['Compra confirmada com a lojista', 'Valor compatível com a loja'],
+  recusar: ['Compra não reconhecida', 'Indícios de fraude'],
+}
+
 export default function Analista() {
   const [fila, setFila] = useState(null)
   const [analistaId, setAnalistaId] = useState('1')
@@ -70,13 +75,28 @@ export default function Analista() {
         {fila?.length === 0 && <p>Nenhuma venda aguardando análise.</p>}
         <ul className="lista">
           {fila?.map((v) => (
-            <li key={v.id} className="analise">
+            <li key={v.id} className="analise entrada">
               <h3>Venda #{v.id} · {dinheiro(v.valor)} em {v.parcelas}x</h3>
-              <p className="dica">
-                Loja {v.lojaId} · {dataHora(v.dataVenda)} · risco estimado de{' '}
-                {Math.round(v.probabilidadeFraude * 100)}%
-              </p>
+              <p className="dica">Loja {v.lojaId} · {dataHora(v.dataVenda)}</p>
+              <div className="risco">
+                <span>Risco estimado: <strong>{Math.round(v.probabilidadeFraude * 100)}%</strong></span>
+                <span className="barra-risco" aria-hidden="true">
+                  <span style={{ width: `${v.probabilidadeFraude * 100}%` }} />
+                </span>
+              </div>
               <p>{v.motivo}</p>
+              <div className="sugestoes" role="group" aria-label={`Motivos prontos para a venda ${v.id}`}>
+                {[...MOTIVOS_PRONTOS.aprovar, ...MOTIVOS_PRONTOS.recusar].map((texto) => (
+                  <button
+                    key={texto}
+                    type="button"
+                    aria-pressed={motivos[v.id] === texto}
+                    onClick={() => setMotivos({ ...motivos, [v.id]: texto })}
+                  >
+                    {texto}
+                  </button>
+                ))}
+              </div>
               <div className="campo">
                 <label htmlFor={`motivo-${v.id}`}>Motivo da sua decisão</label>
                 <textarea

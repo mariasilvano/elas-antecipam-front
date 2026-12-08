@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import Lojista from './pages/Lojista.jsx'
 import Analista from './pages/Analista.jsx'
+import logo from './assets/logo.png'
 
 const TELAS = { lojista: 'Lojista', analista: 'Analista' }
 
-const VALORES = ['Colaboração', 'Todos pelo cliente', 'Protagonismo', 'Confiabilidade', 'Simplicidade']
+const VALORES = ['Confiança', 'Agilidade', 'Transparência', 'Inovação', 'Simplicidade']
 
 export default function App() {
   const [tela, setTela] = useState('lojista')
@@ -20,7 +21,7 @@ export default function App() {
 
       <header className="topo">
         <div className="miolo">
-          <p className="marca">Elas <span>Antecipam</span></p>
+          <img className="marca" src={logo} alt="Elas Antecipam" width="680" height="155" />
           <nav aria-label="Perfil de acesso">
             {Object.entries(TELAS).map(([chave, nome]) => (
               <button
