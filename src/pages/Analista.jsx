@@ -7,9 +7,9 @@ const MOTIVOS_PRONTOS = {
   recusar: ['Compra não reconhecida', 'Indícios de fraude'],
 }
 
-export default function Analista() {
+export default function Analista({ analistaIdPadrao = 1 }) {
   const [fila, setFila] = useState(null)
-  const [analistaId, setAnalistaId] = useState('1')
+  const [analistaId, setAnalistaId] = useState(String(analistaIdPadrao))
   const [motivos, setMotivos] = useState({})
   const [semMotivo, setSemMotivo] = useState(null)
   const [erro, setErro] = useState('')

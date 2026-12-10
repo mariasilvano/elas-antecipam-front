@@ -5,6 +5,7 @@ import CadastroLoja from '../components/CadastroLoja.jsx'
 import Status from '../components/Status.jsx'
 import Simulador from '../components/Simulador.jsx'
 import ValorAnimado from '../components/ValorAnimado.jsx'
+import Chatbot from '../components/Chatbot.jsx'
 
 const TAXA = 0.03 // só para a prévia; o valor oficial é calculado pela API
 
@@ -268,6 +269,9 @@ export default function Lojista({ lojaId, setLojaId }) {
           </section>
         </>
       )}
+
+      {/* a key reinicia a conversa quando a loja muda */}
+      <Chatbot key={lojaId ?? 'sem-loja'} />
     </>
   )
 }
