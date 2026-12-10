@@ -53,7 +53,8 @@ main:focus { outline: none; }
   justify-content: space-between; align-items: center; padding-block: 0.75rem;
 }
 .marca { display: block; width: 14rem; max-width: 100%; height: auto; }
-nav { display: flex; gap: 0.5rem; }
+nav { display: flex; align-items: center; gap: 0.75rem; }
+nav .usuario { color: var(--texto-suave); font-weight: 600; }
 nav button { background: transparent; border-color: var(--texto); }
 nav button[aria-current='page'] { background: var(--texto); color: #fff; }
 
@@ -251,26 +252,27 @@ main.miolo:has(.acesso-layout) { max-width: 76rem; padding-block: 1.5rem; }
   flex-direction: column;
   justify-content: center;
   padding: clamp(2rem, 5vw, 4.5rem);
-  color: #fff;
-  background: #14595a;
+  color: var(--texto);
+  background: var(--agua);
 }
 .acesso-mensagem::before, .acesso-mensagem::after {
-  content: ""; position: absolute; z-index: -1; border: 1px solid #ffffff22; border-radius: 50%;
+  content: ""; position: absolute; z-index: -1; border: 1px solid #ffffff88; border-radius: 50%;
 }
 .acesso-mensagem::before { width: 31rem; height: 31rem; right: -14rem; top: -12rem; }
 .acesso-mensagem::after { width: 24rem; height: 24rem; right: -10rem; bottom: -13rem; }
-.acesso-selo { display: inline-flex; align-items: center; gap: .55rem; color: #fddc3c; font-size: .75rem; font-weight: 800; letter-spacing: .16em; }
+.acesso-selo { display: inline-flex; align-items: center; gap: .55rem; color: var(--texto); font-size: .75rem; font-weight: 800; letter-spacing: .16em; }
 .acesso-selo span { font-size: 1.2rem; }
 .acesso-mensagem h1 { max-width: 12ch; margin-top: 2.1rem; font-size: clamp(2.6rem, 5vw, 4.5rem); line-height: 1.02; letter-spacing: -.055em; }
-.acesso-mensagem h1 em { color: #fddc3c; font-style: normal; }
-.acesso-mensagem > p { max-width: 28rem; margin-top: 1.25rem; color: #d4eeee; font-size: 1.05rem; line-height: 1.7; }
+/* grifo só na metade de baixo: uma tarja inteira cobriria a linha de cima do título */
+.acesso-mensagem h1 em { background: linear-gradient(transparent 58%, var(--amarelo) 58%); color: var(--texto); font-style: normal; }
+.acesso-mensagem > p { max-width: 28rem; margin-top: 1.25rem; color: var(--texto); font-size: 1.05rem; line-height: 1.7; }
 .acesso-beneficios { display: grid; gap: 1.4rem; margin-top: 3rem; }
 .acesso-beneficios > div { display: flex; align-items: flex-start; gap: .9rem; }
-.acesso-beneficios > div > span { display: grid; place-items: center; flex: 0 0 2.5rem; width: 2.5rem; height: 2.5rem; border: 1px solid #ffffff45; border-radius: 12px; color: #fddc3c; font-size: 1.1rem; }
+.acesso-beneficios > div > span { display: grid; place-items: center; flex: 0 0 2.5rem; width: 2.5rem; height: 2.5rem; border: 1px solid var(--agua-escura); border-radius: 12px; color: var(--agua-escura); font-size: 1.1rem; }
 .acesso-beneficios p { display: grid; gap: .18rem; }
 .acesso-beneficios strong { font-size: .95rem; }
-.acesso-beneficios small { color: #c4dfdf; font-size: .85rem; line-height: 1.5; }
-.acesso-ornamento { position: absolute; right: 3rem; bottom: 2rem; display: flex; gap: .65rem; color: #fddc3c; opacity: .55; font-size: 1.5rem; }
+.acesso-beneficios small { color: var(--texto); font-size: .85rem; line-height: 1.5; }
+.acesso-ornamento { position: absolute; right: 3rem; bottom: 2rem; display: flex; gap: .65rem; color: var(--agua-escura); opacity: .55; font-size: 1.5rem; }
 .acesso-painel { display: grid; place-items: center; padding: clamp(1.25rem, 4vw, 3.5rem); background: #fbfdfd; }
 .acesso-card { width: 100%; max-width: 27rem; }
 .acesso-logo { display: block; width: 12rem; max-width: 70%; height: auto; margin: 0 auto 1.5rem; }
@@ -286,14 +288,14 @@ main.miolo:has(.acesso-layout) { max-width: 76rem; padding-block: 1.5rem; }
 .acesso-form input::placeholder { color: #9aa9a9; }
 .acesso-form input:focus { border-color: var(--agua-escura); outline: 3px solid #99d7d644; }
 .acesso-ajuda { display: flex; justify-content: space-between; margin-top: .15rem; color: var(--texto-suave); font-size: .78rem; }
-.acesso-submit { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 3.2rem; margin-top: .4rem; padding-inline: 1.1rem; border: 1px solid #14595a; border-radius: 10px; background: #14595a; color: #fff; font-weight: 700; }
-.acesso-submit:hover:not(:disabled) { background: #0e4849; color: #fff; }
+.acesso-submit { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 3.2rem; margin-top: .4rem; padding-inline: 1.1rem; border: 1px solid var(--agua-escura); border-radius: 10px; background: var(--agua); color: var(--texto); font-weight: 700; }
+.acesso-submit:hover:not(:disabled) { background: var(--amarelo); color: var(--texto); }
 .acesso-submit span { font-size: 1.25rem; }
 .acesso-termos { margin-top: .4rem; color: var(--texto-suave); text-align: center; font-size: .8rem; }
 .acesso-link { min-height: auto; padding: 0; border: 0; background: transparent; color: var(--agua-escura); text-decoration: underline; font-size: inherit; }
 .acesso-link:hover { background: transparent; }
 .acesso-rodape { display: flex; align-items: center; justify-content: center; gap: .5rem; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #e5eeee; color: var(--texto-suave); font-size: .75rem; }
-.acesso-rodape span { color: #27836c; font-size: .55rem; }
+.acesso-rodape span { color: var(--agua-escura); font-size: .55rem; }
 .acesso-cadastro { gap: .55rem; }
 .acesso-campos { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; }
 .acesso-campos .campo-largo { grid-column: 1 / -1; }
@@ -314,3 +316,15 @@ main.miolo:has(.acesso-layout) { max-width: 76rem; padding-block: 1.5rem; }
   .acesso-campos { grid-template-columns: 1fr; }
   .acesso-campos .campo-largo { grid-column: auto; }
 }
+
+/* política de privacidade: aceite no cadastro e link no rodapé do acesso */
+.acesso-form .acesso-aceite { display: flex; align-items: flex-start; gap: .6rem; margin-top: .3rem; font-size: .85rem; font-weight: 500; }
+.acesso-form .acesso-aceite input { flex: none; width: 1.25rem; min-height: 0; height: 1.25rem; margin-top: .1rem; padding: 0; accent-color: var(--agua-escura); }
+.acesso-politica { color: var(--agua-escura); font-weight: 700; text-decoration: underline; }
+.acesso-rodape p { text-align: center; }
+
+/* botão mostrar/ocultar senha, dentro do campo */
+.campo-senha { position: relative; }
+.campo-senha input { width: 100%; padding-right: 5.2rem; }
+.campo-senha .ver-senha { position: absolute; top: 50%; right: .4rem; transform: translateY(-50%); min-height: 2rem; padding: 0 .6rem; border: 0; border-radius: 7px; background: transparent; color: var(--agua-escura); font-size: .8rem; font-weight: 700; }
+.campo-senha .ver-senha:hover:not(:disabled) { background: var(--agua-suave); }

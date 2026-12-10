@@ -9,19 +9,16 @@ const TELAS = { lojista: 'Lojista', analista: 'Analista' }
 
 const VALORES = ['Confiança', 'Agilidade', 'Transparência', 'Inovação', 'Simplicidade']
 
-function telaInicialPara(sessao) {
-  if (!sessao) return 'lojista'
-  return sessao.perfil === 'ANALISTA' || sessao.perfil === 'ADMIN' ? 'analista' : 'lojista'
-}
 
 export default function App() {
   const [sessao, setSessao] = useState(() => getSessao())
-  const [tela, setTela] = useState(() => telaInicialPara(getSessao()))
   const [lojaId, setLojaId] = useState(() => getSessao()?.lojaId ?? null)
   const [avisoSessao, setAvisoSessao] = useState('')
 
   const autenticado = Boolean(sessao?.token)
+  // a tela vem do perfil de quem entrou: ninguém escolhe, nem troca, o próprio perfil
   const podeAnalisar = sessao?.perfil === 'ANALISTA' || sessao?.perfil === 'ADMIN'
+  const tela = podeAnalisar ? 'analista' : 'lojista'
 
   useEffect(() => {
     document.title = autenticado
@@ -33,7 +30,6 @@ export default function App() {
     function aoExpirar() {
       setSessao(null)
       setLojaId(null)
-      setTela('lojista')
       setAvisoSessao('Sua sessão expirou. Faça login novamente.')
     }
     window.addEventListener('sessao-expirada', aoExpirar)
@@ -44,14 +40,12 @@ export default function App() {
     setAvisoSessao('')
     setSessao(novaSessao)
     setLojaId(novaSessao.lojaId ?? null)
-    setTela(telaInicialPara(novaSessao))
   }
 
   function sair() {
     limparSessao()
     setSessao(null)
     setLojaId(null)
-    setTela('lojista')
     setAvisoSessao('')
   }
 
@@ -63,19 +57,8 @@ export default function App() {
         <div className="miolo">
           <img className="marca" src={logo} alt="Elas Antecipam" width="680" height="155" />
           {autenticado && (
-            <nav aria-label="Perfil de acesso">
-              {Object.entries(TELAS)
-                .filter(([chave]) => chave !== 'analista' || podeAnalisar)
-                .map(([chave, nome]) => (
-                  <button
-                    key={chave}
-                    type="button"
-                    aria-current={tela === chave ? 'page' : undefined}
-                    onClick={() => setTela(chave)}
-                  >
-                    {nome}
-                  </button>
-                ))}
+            <nav aria-label="Sessão">
+              {sessao.nome && <span className="usuario">Olá, {sessao.nome.split(' ')[0]}</span>}
               <button type="button" onClick={sair}>Sair</button>
             </nav>
           )}
@@ -85,7 +68,7 @@ export default function App() {
       <main id="conteudo" className="miolo" tabIndex={-1}>
         {!autenticado ? (
           <AcessoLojista aoEntrar={aoEntrar} avisoSessao={avisoSessao} />
-        ) : tela === 'analista' && podeAnalisar ? (
+        ) : podeAnalisar ? (
           <Analista analistaIdPadrao={sessao.usuarioId} />
         ) : (
           <Lojista lojaId={lojaId} setLojaId={setLojaId} />
